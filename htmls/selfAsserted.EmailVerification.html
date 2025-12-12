@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!-- saved from url=(0080)../assets/AzureBlue/selfAsserted.cshtml -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <title>Sign up</title>
+
+    
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://ajax.aspnetcdn.com/ajax/bootstrap/3.3.5/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
+
+    <link href="https://awelivb2chtml.blob.core.windows.net/aweliv/htmls/css/assets.css" rel="stylesheet" type="text/css" />
+    <link href="https://awelivb2chtml.blob.core.windows.net/aweliv/htmls/css/common.css" rel="stylesheet" type="text/css" />
+    <link href="https://awelivb2chtml.blob.core.windows.net/aweliv/htmls/css/selfasserted.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+	<script>
+		// This example shows how to remove the "Continue" button on the email verification page in favor of automatic redirect when email is successfully verified.
+
+var applyB2CAddOns = function() {
+
+    var verifyCodeBtn = document.querySelector(".verifyCode");
+    var sendNewCodeBtn = document.querySelector(".sendNewCode");
+    var changeEmailBtn = document.querySelector(".changeClaims");
+    var cancelBtn = document.querySelector("#cancel");
+    var continueBtn = document.querySelector("#continue");
+
+    // Make sure always remove the continue button if it exists.
+    if (continueBtn) {
+        continueBtn.remove();
+    }
+
+    // Correcting the order of sendCode and VerifyCode order.
+    sendNewCodeBtn.remove();
+    verifyCodeBtn.parentElement.insertBefore(sendNewCodeBtn, verifyCodeBtn);
+
+    var readyToRedirect = false;
+    $element.confirm = function() {
+        readyToRedirect = true;
+    };
+
+    var failedToRedirect = false;
+
+    // Overriding following two methods so that we can detect the failure calling these two methods.
+    $element.onError = function(code, message, isSendingQuietly) {
+        if (isSendingQuietly) {
+            $diags.sendQuietDiagnostics(code, message);
+        } else {
+            $diags.sendDiagnostics(code, message);
+        }
+        failedToRedirect = true;
+        return false;
+    }
+
+    // Sets error message and shows it to the user.
+    $element.setAndShowErrorMessage = function (id, msg) {
+        var $id = $("#" + id);
+
+        if (msg) {
+            $id.text(msg);
+        }
+
+        // Add the aria attributes and tabindex allowing the message to receive focus
+        $id.attr({ "role": "alert", "aria-live": "polite", "aria-hidden": "false", "tabindex": "1" }).css("display", "block");
+
+        failedToRedirect = true;
+    }
+
+    // Adding auto submission once found it is a email verification page.
+    verifyCodeBtn.onclick = function() {
+
+        failedToRedirect = false;
+        readyToRedirect = false;
+
+        // Continue the page once email is validated.
+        var verifyInterval = setInterval(function() {
+            if ($element.verificationInfo.emailVerificationControl) {
+                clearInterval(verifyInterval);
+                $element.verify();
+                cancelBtn.style.display = "none";
+                changeEmailBtn.style.display = "none";
+            }
+        }, 50);
+
+        // Confirm the page for redirect once server side validate is passed.
+        var confirmInterval = setInterval(function() {
+            if (readyToRedirect) {
+                clearInterval(confirmInterval);
+                clearInterval(failedInterval);
+                $i2e.redirectToServer("confirmed");
+            }
+        }, 50);
+
+        // Confirm the page for redirect once server side validate is passed.
+        var failedInterval = setInterval(function() {
+            if (failedToRedirect) {
+                clearInterval(failedInterval);
+                cancelBtn.style.display = "inline-block";
+                changeEmailBtn.style.display = "inline-block";
+            }
+        }, 50);
+    }
+};
+
+(function onPageReady() {
+    var intervalHandle = setInterval(
+        function () {
+            if (window.pageReady) {
+                applyB2CAddOns();
+                clearInterval(intervalHandle);
+            }
+        }, 50);
+}());
+	</script>
+    <div class="container  self_asserted_container ">
+        <div class="row">
+            <div class="col-lg-6">			
+                <div class="panel panel-default">
+				  <!-- <p>Already having an account?<a onclick="history.back()">Log in</a></p> -->
+                    <div class="panel-body">
+                        <img alt="Company Logo" class="companyLogo" src="https://awelivb2chtml.blob.core.windows.net/aweliv/assets/images/Aweliv_Logo_Desktop.png">
+                        <div id="api">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</body></html>
